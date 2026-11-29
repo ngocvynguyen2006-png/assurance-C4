@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICAEW Assurance C4 — Ôn tập & Flashcards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Quicksand"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            blush: {
+              50: '#FFF5F8',
+              100: '#FDF2F8',
+              200: '#FCE7F3',
+              300: '#FBCFE8',
+              400: '#F472B6',
+              500: '#EC4899',
+              600: '#DB2777',
+              700: '#BE185D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #FFF5F8 0%, #FDF2F8 50%, #FFF0F6 100%);
+      color: #334155;
+      min-height: 100vh;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle Pink Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FDF2F8; }
+    ::-webkit-scrollbar-thumb { background: #FBCFE8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F472B6; }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-800/95 px-4 py-3 text-sm font-medium text-white shadow-xl backdrop-blur transition-all"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-pink-200 bg-white p-6 shadow-2xl animate-card">
+      <h3 id="modalTitle" class="font-display text-xl font-bold text-slate-800">Xác nhận</h3>
+      <p id="modalMessage" class="mt-2 text-sm leading-relaxed text-slate-600"></p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="modalCancel" class="rounded-xl border border-pink-200 bg-pink-50 px-4 py-2.5 text-sm font-semibold text-pink-700 hover:bg-pink-100 transition">Hủy</button>
+        <button id="modalConfirm" class="rounded-xl bg-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="mx-auto max-w-4xl px-4 pb-16 pt-5 sm:px-6">
+
+    <!-- Header -->
+    <header class="mb-6 rounded-3xl border border-pink-200/90 bg-white/90 p-5 shadow-sm backdrop-blur">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-pink-100 px-3 py-1 text-xs font-bold tracking-wide text-pink-700">
+            <span>🌸 ICAEW ASSURANCE</span>
+            <span>•</span>
+            <span>CHAPTER 4 (18 CÂU)</span>
+          </div>
+          <h1 class="mt-2 font-display text-2xl font-bold text-slate-800 sm:text-3xl">
+            Evidence and Reporting
+          </h1>
+          <p class="mt-0.5 text-sm text-slate-500">
+            Ôn tập theo chu kỳ xáo trộn • Đánh dấu câu phân vân • 16 Flashcards mỗi ngày
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div class="rounded-2xl border border-pink-200 bg-pink-50/70 px-4 py-2.5 text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-pink-500">Chu kỳ hiện tại</div>
+            <div id="headerCycleLabel" class="font-display text-lg font-bold text-pink-700">Chu kỳ #1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-pink-50/90 p-1.5 border border-pink-100">
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>📝</span>
+          <span>Trắc nghiệm</span>
+        </button>
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>✨</span>
+          <span>Flashcards</span>
+        </button>
+        <button onclick="switchTab('stats')" id="tab-stats" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>📊</span>
+          <span>Thống kê Chu kỳ</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: QUIZ CAROUSEL ==================== -->
+    <section id="section-quiz" class="space-y-5">
+
+      <!-- Mode Switcher & Progress -->
+      <div class="rounded-3xl border border-pink-200/90 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Chế độ:</span>
+            <div class="inline-flex rounded-xl bg-pink-50 p-1 border border-pink-200/70">
+              <button id="mode-practice" onclick="setStudyMode('practice')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">
+                ⚡ Ôn tập (Hiện đáp án ngay)
+              </button>
+              <button id="mode-exam" onclick="setStudyMode('exam')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">
+                🎯 Kiểm tra (Giả lập thi)
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sessionTypeBadge" class="rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-700">
+              Chu kỳ 1 (18 câu)
+            </span>
+            <button onclick="confirmNewCycle()" class="rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-600 hover:bg-pink-50 transition">
+              🔀 Chu kỳ mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-4">
+          <div class="mb-1.5 flex items-center justify-between text-xs font-semibold">
+            <span id="progressText" class="text-slate-600">Chu kỳ 1 • 0/18 (0%)</span>
+            <div class="flex items-center gap-3">
+              <span id="flaggedCountBadge" class="text-amber-600">🚩 Phân vân: 0</span>
+              <button onclick="toggleNavDrawer()" class="text-pink-600 underline decoration-pink-300 underline-offset-2 hover:text-pink-700">
+                Chọn nhanh câu
+              </button>
+            </div>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-pink-100">
+            <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-pink-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Question Navigator Strip -->
+        <div id="navDrawer" class="mt-4 hidden border-t border-pink-100 pt-3">
+          <div class="mb-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500">
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-pink-500"></span> Đang xem</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Đúng</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-pink-200"></span> Đã chọn</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Phân vân</span>
+          </div>
+          <div id="navGrid" class="grid grid-cols-6 gap-1.5 sm:grid-cols-9"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Carousel Card (Supports Swipe) -->
+      <div id="quizCardContainer"></div>
+
+      <!-- End-of-Cycle Summary -->
+      <div id="summaryContainer" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY FLASHCARDS ==================== -->
+    <section id="section-flashcards" class="hidden space-y-5">
+      <div class="rounded-3xl border border-pink-200/90 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-800">✨ Flashcards Kiến thức Cốt lõi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">16 thẻ trọng tâm & bẫy thi Chapter 4. Chạm vào thẻ hoặc nhấn Space để lật.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-pink-50 p-1 border border-pink-200/70">
+              <button id="fc-filter-all" onclick="setFlashcardFilter('all')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Tất cả (16)</button>
+              <button id="fc-filter-review" onclick="setFlashcardFilter('review')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Cần ôn lại</button>
+            </div>
+            <button onclick="shuffleFlashcards()" class="rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-600 hover:bg-pink-50 transition">
+              🔀 Xáo trộn
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-xs font-semibold text-slate-600">
+          <span id="fcProgressText">Đã thuộc: 0 / 16 thẻ</span>
+          <span id="fcIndexText" class="text-pink-600">Thẻ 1 / 16</span>
+        </div>
+        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-pink-100">
+          <div id="fcProgressBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Stage -->
+      <div id="flashcardStage" class="perspective-1000"></div>
+
+      <!-- Flashcard Controls -->
+      <div id="flashcardControls" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="prevFlashcard()" class="rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-pink-50 transition">
+            ← Trước
+          </button>
+          <button onclick="flipCurrentCard()" class="rounded-2xl bg-pink-100 px-5 py-3 text-sm font-bold text-pink-700 hover:bg-pink-200 transition">
+            🔄 Lật thẻ (Space)
+          </button>
+          <button onclick="nextFlashcard()" class="rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-pink-50 transition">
+            Sau →
+          </button>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="markFlashcard('review')" class="flex-1 sm:flex-none rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700 hover:bg-amber-100 transition">
+            📌 Cần ôn lại
+          </button>
+          <button onclick="markFlashcard('mastered')" class="flex-1 sm:flex-none rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-600 transition">
+            ✅ Đã thuộc
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CYCLE STATS ==================== -->
+    <section id="section-stats" class="hidden space-y-5">
+      <div id="statsContent"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE VERIFIED QUESTION BANK — ICAEW ASSURANCE CHAPTER 4 (18 Qs)
+    // =========================================================================
+    const QUESTION_BANK = [
+      {
+        id: 1, type: "multi", selectCount: 3, lo: "LO 3b",
+        question: "Which three of the following are procedures that could be used by assurance providers to provide evidence relating to a balance in the financial statements?",
+        options: [
+          { key: "A", text: "Walk-through procedure" },
+          { key: "B", text: "Test of control" },
+          { key: "C", text: "Test of detail" },
+          { key: "D", text: "Analytical procedure" }
+        ],
+        correct: ["B", "C", "D"],
+        explanation: "A walk-through procedure does not provide evidence relating to a specific balance on the financial statements, but is used instead to ensure that the systems operate as the assurance provider believes that they do."
+      },
+      {
+        id: 2, type: "multi", selectCount: 2, lo: "LO 3e",
+        question: "Which two of the following are valid comments about the quality of assurance evidence?",
+        options: [
+          { key: "A", text: "Evidence from external sources is more reliable than evidence obtained from the entity's records" },
+          { key: "B", text: "Evidence from internal sources is more reliable when related internal controls operate effectively" },
+          { key: "C", text: "Evidence from internal sources is more reliable than evidence created by the assurance provider" },
+          { key: "D", text: "Photocopies are more reliable than scanned documents" }
+        ],
+        correct: ["A", "B"],
+        explanation: "Evidence from internal sources is not more reliable than evidence created by the assurance provider (in fact, the reverse is true). The statement that photocopies are more reliable than scanned documents is not true as the assurance provider should exercise professional caution with both."
+      },
+      {
+        id: 3, type: "multi", selectCount: 3, lo: "LO 3b",
+        question: "Which three of the following are assertions used by the auditor about classes of transactions?",
+        options: [
+          { key: "A", text: "Occurrence" },
+          { key: "B", text: "Existence" },
+          { key: "C", text: "Completeness" },
+          { key: "D", text: "Cut-off" },
+          { key: "E", text: "Rights and obligations" }
+        ],
+        correct: ["A", "C", "D"],
+        explanation: "Existence and rights and obligations would be used in respect of an account balance at the period end, not a class of transactions."
+      },
+      {
+        id: 4, type: "multi", selectCount: 3, lo: "LO 1a/h",
+        question: "Which three of the following statements are valid?",
+        options: [
+          { key: "A", text: "Positive (reasonable) assurance will be given on a statutory audit assignment" },
+          { key: "B", text: "Positive (reasonable) assurance requires more rigorous work to be undertaken than negative assurance does" },
+          { key: "C", text: "Positive (reasonable) assurance will be given on a review assignment" },
+          { key: "D", text: "Negative assurance is assurance given in the absence of any indications to the contrary" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "Positive (or reasonable) assurance will be given on an audit assignment, whereas negative (or limited) assurance is given on a review assignment, reflecting the limited procedures carried out."
+      },
+      {
+        id: 5, type: "multi", selectCount: 2, lo: "LO 1d",
+        question: "Which two of the following describe situations arising due to the expectations gap?",
+        options: [
+          { key: "A", text: "Investors of a company are holding the auditor responsible for not detecting an immaterial fraud during the audit of the financial statements" },
+          { key: "B", text: "Users have discovered that management refused to cooperate in providing the auditor with the written representations they requested" },
+          { key: "C", text: "Shareholders have approved the appointment of the auditor at an annual general meeting" },
+          { key: "D", text: "Management have reported the total assets shown in the statement of financial position of the audited financial statements as being the current market value of the company in a company blog" }
+        ],
+        correct: ["A", "D"],
+        explanation: "Management refusing to cooperate with the auditor constitutes an inability to obtain sufficient appropriate audit evidence - the fact that users discover this has nothing to do with the expectations gap. Shareholders approving the auditor's appointment at a general meeting is a legal obligation of the company."
+      },
+      {
+        id: 6, type: "group", lo: "LO 1a",
+        question: "The level of assurance given by an assurance engagement will depend on the type of engagement. For each of the following examples, select the level of assurance you would expect to be given.",
+        parts: [
+          {
+            prompt: "Statutory audit",
+            options: [
+              { key: "A", text: "Absolute" },
+              { key: "B", text: "Reasonable" },
+              { key: "C", text: "Limited" }
+            ],
+            correct: "B",
+            explanation: "The statutory audit provides reasonable assurance. No engagement can provide absolute assurance."
+          },
+          {
+            prompt: "Report on prospective financial information",
+            options: [
+              { key: "D", text: "Absolute" },
+              { key: "E", text: "Reasonable" },
+              { key: "F", text: "Limited" }
+            ],
+            correct: "F",
+            explanation: "A report on prospective financial information is forward looking and so can only provide limited assurance. No engagement can provide absolute assurance."
+          },
+          {
+            prompt: "Report on review of interim financial information",
+            options: [
+              { key: "G", text: "Absolute" },
+              { key: "H", text: "Reasonable" },
+              { key: "I", text: "Limited" }
+            ],
+            correct: "I",
+            explanation: "A report on the review of interim financial information is usually limited to procedures such as analytical procedures (and enquiry of management), and so provides limited assurance. No engagement can provide absolute assurance."
+          }
+        ]
+      },
+      {
+        id: 7, type: "group", lo: "LO 3f",
+        question: "For each of the following situations, select the most appropriate approach which should be used by the assurance firm in the given circumstances.",
+        parts: [
+          {
+            prompt: "The audit of a client where controls have been assessed as deficient.",
+            options: [
+              { key: "A", text: "Tests of controls only" },
+              { key: "B", text: "Substantive procedures only" },
+              { key: "C", text: "A mix of tests of controls and substantive procedures" }
+            ],
+            correct: "B",
+            explanation: "A substantive approach is required, as where the controls have been assessed as deficient, this means that reliance cannot be put on these controls."
+          },
+          {
+            prompt: "The audit of a client where controls have been assessed as strong.",
+            options: [
+              { key: "D", text: "Tests of controls only" },
+              { key: "E", text: "Substantive procedures only" },
+              { key: "F", text: "A mix of tests of controls and substantive procedures" }
+            ],
+            correct: "F",
+            explanation: "Where controls have been assessed as strong, this means that they can be relied upon. In this way, tests of controls are carried out coupled with reduced substantive procedures."
+          }
+        ]
+      },
+      {
+        id: 8, type: "group", lo: "LO 3d/f",
+        question: "The following are types of test that might be carried out by an assurance provider. For each example, select the financial statement assertion that is being tested.",
+        parts: [
+          {
+            prompt: "Review of the financial statements using a Companies Act checklist.",
+            options: [
+              { key: "A", text: "Existence" },
+              { key: "B", text: "Completeness" },
+              { key: "C", text: "Classification" }
+            ],
+            correct: "C",
+            explanation: "The Companies Act checklist ensures that all classification issues are addressed."
+          },
+          {
+            prompt: "Tracing items of property, plant and equipment which have been observed in use back to the asset register.",
+            options: [
+              { key: "D", text: "Existence" },
+              { key: "E", text: "Completeness" },
+              { key: "F", text: "Classification" }
+            ],
+            correct: "E",
+            explanation: "Tracing items of property, plant and equipment observed back to the asset register ensures that this balance is recorded completely."
+          }
+        ]
+      },
+      {
+        id: 9, type: "multi", selectCount: 3, lo: "LO 3b",
+        question: "Which three of the following are assertions used by the auditor about account balances, and related disclosures, at the period end?",
+        options: [
+          { key: "A", text: "Existence" },
+          { key: "B", text: "Accuracy, valuation and allocation" },
+          { key: "C", text: "Occurrence" },
+          { key: "D", text: "Completeness" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "Occurrence is incorrect, because it relates to classes of transactions (ISA (UK) 315: para. A190a(iv))."
+      },
+      {
+        id: 10, type: "group", lo: "LO 3d",
+        question: "For each of the following statements, select whether they are true or false in respect of substantive procedures.",
+        parts: [
+          {
+            prompt: "The auditor must carry out substantive procedures on all material items.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "A",
+            explanation: "This is true, as material items must be tested with substantive procedures, although the extent of these procedures will depend on whether reliance can be placed on the related internal controls."
+          },
+          {
+            prompt: "The auditor only carries out substantive procedures if the results of tests of controls are inconclusive.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "D",
+            explanation: "This is false, as while results from tests of controls may affect the extent of substantive procedures, they will not eliminate the need for them completely."
+          },
+          {
+            prompt: "Substantive procedures include both analytical procedures and tests of details.",
+            options: [
+              { key: "E", text: "True" },
+              { key: "F", text: "False" }
+            ],
+            correct: "E",
+            explanation: "Substantive procedures do include both analytical procedures and tests of details."
+          }
+        ]
+      },
+      {
+        id: 11, type: "group", lo: "LO 3b",
+        question: "Two types of procedures used in obtaining evidence are tests of controls and substantive procedures. For each of the following examples, select the type of procedure illustrated.",
+        parts: [
+          {
+            prompt: "Observation of opening the post",
+            options: [
+              { key: "A", text: "Test of control" },
+              { key: "B", text: "Substantive procedure" }
+            ],
+            correct: "A",
+            explanation: "Observing the opening of the post is a test of control as it is the observation of a control taking place."
+          },
+          {
+            prompt: "Calculation of the gross profit margin and comparison with that of the previous accounting period",
+            options: [
+              { key: "C", text: "Test of control" },
+              { key: "D", text: "Substantive procedure" }
+            ],
+            correct: "D",
+            explanation: "Calculation of the gross profit margin and comparison with that of the previous accounting period is an analytical procedure (which is, in turn, a substantive procedure)."
+          },
+          {
+            prompt: "Reviewing invoices paid for evidence of authorisation",
+            options: [
+              { key: "E", text: "Test of control" },
+              { key: "F", text: "Substantive procedure" }
+            ],
+            correct: "E",
+            explanation: "Reviewing for authorisation is also testing that a control has been applied."
+          }
+        ]
+      },
+      {
+        id: 12, type: "group", lo: "LO 3b",
+        question: "Two types of procedures used in obtaining evidence are tests of controls and substantive procedures. For each of the following examples, select the type of procedure illustrated.",
+        parts: [
+          {
+            prompt: "Observation of inventory counting at the year end",
+            options: [
+              { key: "A", text: "Test of control" },
+              { key: "B", text: "Substantive procedure" }
+            ],
+            correct: "A",
+            explanation: "Observing inventory counting is a test of control as it is the observation of a control taking place (ie, the year-end inventory count)."
+          },
+          {
+            prompt: "Calculation of the quick ratio and comparison with that of the previous accounting period",
+            options: [
+              { key: "C", text: "Test of control" },
+              { key: "D", text: "Substantive procedure" }
+            ],
+            correct: "D",
+            explanation: "Calculation of the quick ratio and comparison with that of the previous accounting period is an analytical procedure (which is, in turn, a substantive procedure)."
+          },
+          {
+            prompt: "Inquiring into the operation of the purchases transaction cycle",
+            options: [
+              { key: "E", text: "Test of control" },
+              { key: "F", text: "Substantive procedure" }
+            ],
+            correct: "E",
+            explanation: "Inquiring into the systems used to process purchases is a test of control."
+          }
+        ]
+      },
+      {
+        id: 13, type: "multi", selectCount: 3, lo: "LO 1h",
+        question: "Andes plc is required to apply ISA (UK) 701, Communicating Key Audit Matters in the Independent Auditor's Report. Which three of the following could be key audit matters?",
+        options: [
+          { key: "A", text: "Areas of high audit risk" },
+          { key: "B", text: "Areas in relation to which the auditor expresses a separate opinion" },
+          { key: "C", text: "Areas of significant auditor judgement" },
+          { key: "D", text: "Significant transactions or events" }
+        ],
+        correct: ["A", "C", "D"],
+        explanation: "Key audit matters are the matters that are of most significance to the audit. The auditor does not express a separate opinion on any of the key audit matters; rather, the auditor expresses a single opinion on the financial statements as a whole, and then communicates the key audit matters that relate to that opinion."
+      },
+      {
+        id: 14, type: "multi", selectCount: 2, lo: "LO 1d",
+        question: "Which two of the following describe manifestations of the expectations gap?",
+        options: [
+          { key: "A", text: "Potential shareholders using the statement of financial position as a fair valuation of the entity" },
+          { key: "B", text: "Users discovering that the audit firm relies on the audited entity for its fee" },
+          { key: "C", text: "Users believing that the audit firm must not sell other services to the audited entity" },
+          { key: "D", text: "Users believing that the amounts in the financial statements are stated precisely" }
+        ],
+        correct: ["A", "D"],
+        explanation: "The statement of financial position is based on a mixture of fair values and amounts stated at historical cost; this would not usually represent a suitable basis for valuing a business. The amounts in the financial statements are not stated precisely - rather, they are prepared using the concept of materiality. It is standard practice for the audit firm to be paid by the audited entity, and auditors are allowed to sell other services provided this does not create an unacceptable threat to independence."
+      },
+      {
+        id: 15, type: "multi", selectCount: 2, lo: "LO 1h",
+        question: "Which two of the following would be included in an assurance report for a limited assurance engagement?",
+        options: [
+          { key: "A", text: "Key audit matters" },
+          { key: "B", text: "Identification of the criteria" },
+          { key: "C", text: "Opinion expressed positively" },
+          { key: "D", text: "Title" }
+        ],
+        correct: ["B", "D"],
+        explanation: "Key audit matters are only included within an auditor's report providing reasonable assurance, not an assurance report where limited assurance is given. For a limited assurance engagement, the opinion is expressed negatively. A positive opinion is expressed in a reasonable assurance engagement."
+      },
+      {
+        id: 16, type: "group", lo: "LO 1h",
+        question: "The following are items that might be included in an auditor's report. For each item, select whether it is reported on explicitly, or only by exception.",
+        parts: [
+          {
+            prompt: "Whether the financial statements are in agreement with the accounting records and returns",
+            options: [
+              { key: "A", text: "Explicit" },
+              { key: "B", text: "By exception" }
+            ],
+            correct: "B",
+            explanation: "Whether the financial statements are in agreement with the accounting records and returns is reported only by exception (an implied opinion only)."
+          },
+          {
+            prompt: "Whether the financial statements give a true and fair view of the state of the company's affairs at the end of the financial year",
+            options: [
+              { key: "C", text: "Explicit" },
+              { key: "D", text: "By exception" }
+            ],
+            correct: "C",
+            explanation: "Whether the financial statements give a true and fair view of the state of the company's affairs at the end of the financial year is an explicit opinion, relating to the statement of financial position."
+          },
+          {
+            prompt: "Whether details of directors' benefits have been correctly disclosed in the financial statements",
+            options: [
+              { key: "E", text: "Explicit" },
+              { key: "F", text: "By exception" }
+            ],
+            correct: "F",
+            explanation: "Whether details of directors' benefits have been correctly disclosed in the financial statements is reported only by exception (an implied opinion only)."
+          }
+        ]
+      },
+      {
+        id: 17, type: "group", lo: "LO 1h",
+        question: "For each of the following statements, select whether they are true or false.",
+        parts: [
+          {
+            prompt: "A statutory audit provides limited assurance that the financial statements give a true and fair view.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "B",
+            explanation: "The statutory audit is an assurance engagement that is required by statute (ie, by law), in which the auditor is required to report on whether the financial statements give a true and fair view. This is a reasonable level of assurance - not absolute, but more than limited."
+          },
+          {
+            prompt: "An assurance report which expresses an unmodified conclusion is designed to enhance the confidence of the intended users other than the responsible party in the information being reported upon.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "The 'responsible party' is the party which prepared the information (eg, the financial records) on which the report is made. An assurance report is made for someone other than the party which prepared the information - a third party. This cannot be the responsible party."
+          }
+        ]
+      },
+      {
+        id: 18, type: "group", lo: "LO 1h",
+        question: "The following are items that may be included in an auditor's report. For each item, select whether it is reported on explicitly or by exception.",
+        parts: [
+          {
+            prompt: "Whether directors' benefits have been correctly disclosed in the financial statements.",
+            options: [
+              { key: "A", text: "Explicit" },
+              { key: "B", text: "By exception" }
+            ],
+            correct: "B",
+            explanation: "Whether directors' benefits have been correctly disclosed in the financial statements is reported only by exception (an implied opinion only)."
+          },
+          {
+            prompt: "Whether returns adequate for the audit have been received from branches not visited.",
+            options: [
+              { key: "C", text: "Explicit" },
+              { key: "D", text: "By exception" }
+            ],
+            correct: "D",
+            explanation: "Whether returns adequate for the audit have been received from branches not visited is reported only by exception (an implied opinion only)."
+          },
+          {
+            prompt: "Whether the information given in the strategic report and the directors' report is consistent with the financial statements.",
+            options: [
+              { key: "E", text: "Explicit" },
+              { key: "F", text: "By exception" }
+            ],
+            correct: "E",
+            explanation: "Whether the information given in the strategic report and the directors' report is consistent with the financial statements is an explicit opinion."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 16 HIGH-YIELD DAILY FLASHCARDS — CHAPTER 4
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      {
+        id: 1, tag: "Evidence Procedures",
+        front: "3 thủ tục cung cấp bằng chứng về số dư trên BCTC là gì? Walk-through procedure có cung cấp bằng chứng về số dư không?",
+        back: "✅ 3 thủ tục: Test of control, Test of detail, Analytical procedure.\n⚠️ BẪY: Walk-through procedure KHÔNG cung cấp bằng chứng cho một số dư cụ thể — nó chỉ dùng để xác nhận hệ thống vận hành đúng như KTV hiểu."
+      },
+      {
+        id: 2, tag: "Quality of Evidence",
+        front: "Quy tắc về độ tin cậy (Reliability) của bằng chứng kiểm toán: External vs Internal vs Auditor-created?",
+        back: "• External > Internal (sổ sách DN).\n• Auditor-created > Internal.\n• Internal đáng tin cậy hơn khi kiểm soát nội bộ liên quan hoạt động hiệu quả.\n⚠️ BẪY: Photocopies KHÔNG đáng tin cậy hơn scanned documents (cả hai đều cần thận trọng chuyên môn)."
+      },
+      {
+        id: 3, tag: "Assertions: Transactions",
+        front: "Các cơ sở dẫn liệu (Assertions) cho Classes of Transactions (Giao dịch trong kỳ) gồm những gì?",
+        back: "✅ Gồm: Occurrence, Completeness, Accuracy, Cut-off, Classification, Presentation.\n⚠️ BẪY: Existence và Rights & Obligations thuộc về Account Balances, KHÔNG phải Classes of Transactions!"
+      },
+      {
+        id: 4, tag: "Assertions: Balances",
+        front: "Các cơ sở dẫn liệu (Assertions) cho Account Balances (Số dư cuối kỳ) gồm những gì?",
+        back: "✅ Gồm: Existence, Rights and obligations, Completeness, Accuracy, valuation and allocation, Classification, Presentation.\n⚠️ BẪY: Occurrence thuộc về Classes of Transactions, KHÔNG phải Account Balances!"
+      },
+      {
+        id: 5, tag: "Assertion Direction",
+        front: "Phân biệt chiều kiểm tra (Tracing vs Vouching) cho PPE: Quan sát tài sản thực tế rồi đối chiếu ngược vào sổ tài sản (Asset Register) kiểm tra assertion nào?",
+        back: "✅ Completeness (Tính đầy đủ): Đảm bảo tài sản có thật ngoài thực tế đã được ghi nhận đầy đủ vào sổ.\n💡 Ngược lại: Chọn từ sổ rồi đi tìm tài sản ngoài thực tế = Existence.\n💡 Dùng Companies Act checklist kiểm tra BCTC = Classification."
+      },
+      {
+        id: 6, tag: "Levels of Assurance",
+        front: "Phân biệt Reasonable (Positive) vs Limited (Negative) vs Absolute Assurance?",
+        back: "• Reasonable (Positive): Statutory Audit — công việc chặt chẽ hơn.\n• Limited (Negative): Review of interim FS, Prospective financial information — phát biểu dạng phủ định (không thấy dấu hiệu nào ngược lại).\n⚠️ BẪY: KHÔNG có hợp đồng nào cung cấp Absolute Assurance!"
+      },
+      {
+        id: 7, tag: "Audit Approach",
+        front: "Chọn phương pháp kiểm toán khi kiểm soát nội bộ Yếu (Deficient) vs Mạnh (Strong)?",
+        back: "• Controls Deficient: Substantive procedures ONLY (không thể tin cậy vào kiểm soát).\n• Controls Strong: A mix of tests of controls & reduced substantive procedures.\n⚠️ KHÔNG BAO GIỜ chỉ làm Tests of controls only!"
+      },
+      {
+        id: 8, tag: "Substantive Procedures",
+        front: "3 nguyên tắc vàng về Substantive Procedures (Thủ tục cơ bản)?",
+        back: "1. BẮT BUỘC thực hiện substantive procedures cho MỌI khoản mục trọng yếu (material items).\n2. Kết quả test of controls có thể giảm bớt nhưng KHÔNG BAO GIỜ loại bỏ hoàn toàn substantive procedures.\n3. Gồm 2 loại: Analytical procedures & Tests of details."
+      },
+      {
+        id: 9, tag: "Test of Control Examples",
+        front: "Các ví dụ kinh điển của Test of Control (Thử nghiệm kiểm soát) trong đề thi Chapter 4?",
+        back: "✅ Observation of opening the post\n✅ Reviewing invoices paid for evidence of authorisation\n✅ Observation of year-end inventory counting\n✅ Inquiring into the operation of the purchases transaction cycle"
+      },
+      {
+        id: 10, tag: "Substantive Examples",
+        front: "Tính Gross Profit Margin hoặc Quick Ratio rồi so sánh với kỳ trước là Test of Control hay Substantive Procedure?",
+        back: "✅ Substantive Procedure! Cụ thể đây là Analytical Procedure (Thủ tục phân tích), mà Analytical Procedure là một phần của Substantive Procedures."
+      },
+      {
+        id: 11, tag: "Expectations Gap",
+        front: "Các biểu hiện kinh điển của Expectations Gap (Khoảng cách kỳ vọng) trong Chapter 4?",
+        back: "✅ Cho rằng KTV phải phát hiện gian lận KHÔNG trọng yếu (immaterial fraud).\n✅ Dùng tổng tài sản trên Bảng cân đối kế toán làm giá trị thị trường (fair valuation) của công ty.\n✅ Tin rằng các con số trên BCTC là chính xác tuyệt đối (thực tế dựa trên Materiality)."
+      },
+      {
+        id: 12, tag: "NOT Expectations Gap",
+        front: "Những tình huống nào KHÔNG PHẢI là Expectations Gap?",
+        back: "❌ Ban giám đốc từ chối cung cấp giải trình bằng văn bản (đây là giới hạn phạm vi / thiếu bằng chứng).\n❌ Cổ đông phê duyệt bổ nhiệm KTV tại ĐHĐCĐ (nghĩa vụ pháp lý).\n❌ KTV nhận phí từ khách hàng hoặc cung cấp dịch vụ khác (được phép nếu không đe dọa tính độc lập)."
+      },
+      {
+        id: 13, tag: "Key Audit Matters (ISA 701)",
+        front: "Key Audit Matters (KAM) bao gồm những gì? KTV có đưa ra ý kiến riêng lẻ cho từng KAM không?",
+        back: "✅ KAM gồm: Areas of high audit risk, Areas of significant auditor judgement, Significant transactions or events.\n⚠️ BẪY: KTV KHÔNG đưa ra ý kiến riêng lẻ (separate opinion) cho KAM, chỉ đưa ra 1 ý kiến chung cho toàn bộ BCTC."
+      },
+      {
+        id: 14, tag: "Limited Assurance Report",
+        front: "Báo cáo đảm bảo giới hạn (Limited Assurance Report) gồm những gì? KHÔNG gồm những gì?",
+        back: "✅ CÓ: Title, Identification of the criteria, Negative opinion (ý kiến dạng phủ định).\n❌ KHÔNG CÓ: Key audit matters (chỉ có ở Reasonable assurance), Positive opinion."
+      },
+      {
+        id: 15, tag: "Explicit vs By Exception",
+        front: "Phân biệt nội dung báo cáo Explicit (Rõ ràng) vs By Exception (Theo ngoại lệ) trong Auditor's Report?",
+        back: "• EXPLICIT (Luôn nêu rõ): True & fair view; Strategic report & Directors' report có nhất quán với BCTC không.\n• BY EXCEPTION (Chỉ nêu nếu có vấn đề): BCTC khớp với sổ sách kế toán; Thuyết minh thù lao GĐ (directors' benefits); Báo cáo đầy đủ từ chi nhánh không đến thăm."
+      },
+      {
+        id: 16, tag: "Responsible Party",
+        front: "Báo cáo đảm bảo (Assurance Report) với kết luận không ngoại trừ nhằm tăng sự tin cậy cho ai?",
+        back: "✅ Intended users OTHER THAN the responsible party (Người sử dụng dự kiến NGOÀI bên chịu trách nhiệm lập thông tin — tức bên thứ ba, không phải Ban giám đốc)."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'icaew_c4_study_state_v1';
+
+    let appState = {
+      activeTab: 'quiz',
+      studyMode: 'practice', // 'practice' | 'exam'
+      cycleNumber: 1,
+      sessionType: 'full',   // 'full' | 'wrong' | 'flagged'
+      questionOrder: [],
+      currentIndex: 0,
+      answers: {},           // { [qId]: string[] (multi) | { [partIdx]: string } (group) }
+      checked: {},           // { [qId]: true }
+      flagged: {},           // { [qId]: true }
+      examSubmitted: false,
+      showSummary: false,
+      cycleHistory: [],
+      flashcardStatus: {},
+      fcOrder: FLASHCARDS_DATA.map(c => c.id),
+      fcIndex: 0,
+      fcFilter: 'all',
+      fcFlipped: false
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = { ...appState, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn('Could not load state:', e);
+      }
+      if (!appState.questionOrder || appState.questionOrder.length === 0) {
+        appState.questionOrder = shuffleArray(QUESTION_BANK.map(q => q.id));
+      }
+      if (!appState.fcOrder || appState.fcOrder.length !== FLASHCARDS_DATA.length) {
+        appState.fcOrder = FLASHCARDS_DATA.map(c => c.id);
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPERS: EVALUATION, TOAST & MODAL
+    // =========================================================================
+    function getQuestionById(id) {
+      return QUESTION_BANK.find(q => q.id === id);
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === 'multi') return Array.isArray(ans) && ans.length === q.selectCount;
+      if (q.type === 'group') return q.parts.every((_, idx) => ans[idx] && ans[idx].length > 0);
+      return false;
+    }
+
+    function isQuestionCorrect(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === 'multi') {
+        if (!Array.isArray(ans) || ans.length !== q.correct.length) return false;
+        return [...ans].sort().join(',') === [...q.correct].sort().join(',');
+      }
+      if (q.type === 'group') {
+        return q.parts.every((part, idx) => ans[idx] === part.correct);
+      }
+      return false;
+    }
+
+    function isRevealed(qId) {
+      return appState.studyMode === 'practice' ? !!appState.checked[qId] : appState.examSubmitted;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      const close = () => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      };
+      document.getElementById('modalCancel').onclick = close;
+      document.getElementById('modalConfirm').onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & MODE SWITCHING
+    // =========================================================================
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      saveState();
+
+      ['quiz', 'flashcards', 'stats'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-pink-600', 'shadow-sm');
+          btn.classList.remove('text-slate-500', 'hover:text-pink-600');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-pink-600', 'shadow-sm');
+          btn.classList.add('text-slate-500', 'hover:text-pink-600');
+        }
+      });
+
+      if (tab === 'quiz') renderQuizView();
+      if (tab === 'flashcards') renderFlashcards();
+      if (tab === 'stats') renderStats();
+    }
+
+    function setStudyMode(mode) {
+      if (appState.studyMode === mode) return;
+      const hasProgress = Object.keys(appState.answers).length > 0 && !appState.showSummary;
+      const applyMode = () => {
+        appState.studyMode = mode;
+        appState.answers = {};
+        appState.checked = {};
+        appState.examSubmitted = false;
+        appState.showSummary = false;
+        appState.currentIndex = 0;
+        saveState();
+        renderQuizView();
+        showToast(mode === 'practice' ? '⚡ Chế độ Ôn tập: Hiện đáp án ngay' : '🎯 Chế độ Kiểm tra: Giả lập thi thật');
+      };
+
+      if (hasProgress) {
+        openModal(
+          'Chuyển chế độ học?',
+          'Chuyển chế độ sẽ làm mới các câu trả lời trong phiên hiện tại (giữ nguyên thứ tự câu hỏi và các câu đã đánh dấu). Tiếp tục?',
+          applyMode
+        );
+      } else {
+        applyMode();
+      }
+    }
+
+    function confirmNewCycle() {
+      openModal(
+        `Bắt đầu Chu kỳ #${appState.cycleNumber + 1}?`,
+        'Hệ thống sẽ xáo trộn lại toàn bộ 18 câu hỏi của Chapter 4 để bắt đầu chu kỳ ôn tập mới.',
+        () => startNewCycle('full')
+      );
+    }
+
+    function startNewCycle(type = 'full', customIds = null) {
+      if (type === 'full') {
+        if (appState.showSummary || Object.keys(appState.answers).length > 0 || appState.sessionType !== 'full') {
+          appState.cycleNumber += 1;
+        }
+        appState.sessionType = 'full';
+        appState.questionOrder = shuffleArray(QUESTION_BANK.map(q => q.id));
+        appState.flagged = {};
+      } else {
+        appState.sessionType = type;
+        appState.questionOrder = shuffleArray(customIds);
+      }
+
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.checked = {};
+      appState.examSubmitted = false;
+      appState.showSummary = false;
+      saveState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleNavDrawer() {
+      document.getElementById('navDrawer').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 6. QUIZ RENDERING & INTERACTIONS
+    // =========================================================================
+    function renderQuizView() {
+      document.getElementById('headerCycleLabel').textContent = `Chu kỳ #${appState.cycleNumber}`;
+
+      const pBtn = document.getElementById('mode-practice');
+      const eBtn = document.getElementById('mode-exam');
+      if (appState.studyMode === 'practice') {
+        pBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        eBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      } else {
+        eBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        pBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      }
+
+      const total = appState.questionOrder.length;
+      const badge = document.getElementById('sessionTypeBadge');
+      if (appState.sessionType === 'full') {
+        badge.textContent = `Chu kỳ #${appState.cycleNumber} (${total} câu)`;
+        badge.className = 'rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-700';
+      } else if (appState.sessionType === 'wrong') {
+        badge.textContent = `Ôn lại lỗi sai (${total} câu)`;
+        badge.className = 'rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700';
+      } else {
+        badge.textContent = `Ôn câu phân vân (${total} câu)`;
+        badge.className = 'rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700';
+      }
+
+      let completedCount = 0;
+      appState.questionOrder.forEach(id => {
+        const q = getQuestionById(id);
+        if (appState.studyMode === 'practice') {
+          if (appState.checked[id]) completedCount++;
+        } else {
+          if (isQuestionAnswered(q)) completedCount++;
+        }
+      });
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+      const labelPrefix = appState.sessionType === 'full' ? `Chu kỳ ${appState.cycleNumber}` : (appState.sessionType === 'wrong' ? 'Ôn lỗi sai' : 'Ôn phân vân');
+      document.getElementById('progressText').textContent = `${labelPrefix} • ${completedCount}/${total} (${pct}%)`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const flaggedInSession = appState.questionOrder.filter(id => appState.flagged[id]).length;
+      document.getElementById('flaggedCountBadge').textContent = `🚩 Phân vân: ${flaggedInSession}`;
+
+      renderNavGrid();
+
+      const cardContainer = document.getElementById('quizCardContainer');
+      const summaryContainer = document.getElementById('summaryContainer');
+
+      if (appState.showSummary) {
+        cardContainer.classList.add('hidden');
+        summaryContainer.classList.remove('hidden');
+        renderSummary();
+      } else {
+        cardContainer.classList.remove('hidden');
+        summaryContainer.classList.add('hidden');
+        renderCurrentQuestionCard();
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = appState.questionOrder.map((id, idx) => {
+        const q = getQuestionById(id);
+        const isCurrent = idx === appState.currentIndex && !appState.showSummary;
+        const revealed = isRevealed(id);
+        const answered = isQuestionAnswered(q);
+        const flagged = !!appState.flagged[id];
+
+        let cls = 'relative flex h-9 items-center justify-center rounded-xl text-xs font-bold transition border ';
+        if (isCurrent) {
+          cls += 'bg-pink-500 text-white border-pink-600 shadow-sm scale-105';
+        } else if (revealed) {
+          cls += isQuestionCorrect(q)
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+            : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100';
+        } else if (answered) {
+          cls += 'bg-pink-100 text-pink-700 border-pink-200 hover:bg-pink-200';
+        } else {
+          cls += 'bg-white text-slate-500 border-pink-100 hover:bg-pink-50';
+        }
+
+        const flagDot = flagged
+          ? `<span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white"></span>`
+          : '';
+
+        return `<button onclick="jumpToQuestion(${idx})" class="${cls}">${idx + 1}${flagDot}</button>`;
+      }).join('');
+    }
+
+    function jumpToQuestion(idx) {
+      appState.currentIndex = idx;
+      appState.showSummary = false;
+      saveState();
+      renderQuizView();
+    }
+
+    function renderCurrentQuestionCard() {
+      const container = document.getElementById('quizCardContainer');
+      const total = appState.questionOrder.length;
+      const qId = appState.questionOrder[appState.currentIndex];
+      const q = getQuestionById(qId);
+      const revealed = isRevealed(qId);
+      const answered = isQuestionAnswered(q);
+      const flagged = !!appState.flagged[qId];
+
+      const typeLabel = q.type === 'multi'
+        ? `Chọn ${q.selectCount} đáp án`
+        : `Nhóm ${q.parts.length} ý nhỏ`;
+
+      let bodyHtml = '';
+      if (q.type === 'multi') {
+        const userAns = Array.isArray(appState.answers[q.id]) ? appState.answers[q.id] : [];
+        bodyHtml = `<div class="mt-5 space-y-2.5">` + q.options.map(opt => {
+          const isSelected = userAns.includes(opt.key);
+          const isCorrectOpt = q.correct.includes(opt.key);
+
+          let optCls = 'w-full text-left flex items-start gap-3 rounded-2xl border p-3.5 transition ';
+          let badgeCls = 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ';
+
+          if (revealed) {
+            if (isCorrectOpt) {
+              optCls += 'border-emerald-300 bg-emerald-50/90 text-emerald-900';
+              badgeCls += 'bg-emerald-500 text-white';
+            } else if (isSelected && !isCorrectOpt) {
+              optCls += 'border-rose-300 bg-rose-50/90 text-rose-900';
+              badgeCls += 'bg-rose-500 text-white';
+            } else {
+              optCls += 'border-slate-100 bg-slate-50/50 text-slate-400';
+              badgeCls += 'bg-slate-200 text-slate-500';
+            }
+          } else {
+            if (isSelected) {
+              optCls += 'border-pink-400 bg-pink-50 text-pink-950 shadow-sm';
+              badgeCls += 'bg-pink-500 text-white';
+            } else {
+              optCls += 'border-pink-100 bg-white text-slate-700 hover:border-pink-300 hover:bg-pink-50/40';
+              badgeCls += 'bg-pink-100 text-pink-700';
+            }
+          }
+
+          const statusIcon = revealed
+            ? (isCorrectOpt ? '<span class="ml-auto text-emerald-600 font-bold text-sm">✓</span>' : (isSelected ? '<span class="ml-auto text-rose-500 font-bold text-sm">✕</span>' : ''))
+            : '';
+
+          return `
+            <button ${revealed ? 'disabled' : ''} onclick="selectMultiOption(${q.id}, '${opt.key}')" class="${optCls}">
+              <span class="${badgeCls}">${opt.key}</span>
+              <span class="text-sm leading-relaxed font-medium">${opt.text}</span>
+              ${statusIcon}
+            </button>
+          `;
+        }).join('') + `</div>`;
+      } else if (q.type === 'group') {
+        const userAns = appState.answers[q.id] || {};
+        bodyHtml = `<div class="mt-5 space-y-4">` + q.parts.map((part, pIdx) => {
+          const selectedKey = userAns[pIdx] || '';
+          const partCorrect = selectedKey === part.correct;
+          const colClass = part.options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3';
+
+          return `
+            <div class="rounded-2xl border ${revealed ? (partCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30') : 'border-pink-100 bg-pink-50/30'} p-4">
+              <div class="mb-3 flex items-start justify-between gap-2">
+                <p class="text-sm font-semibold text-slate-800">
+                  <span class="mr-1.5 inline-block rounded-md bg-pink-200/70 px-1.5 py-0.5 text-xs font-bold text-pink-800">Ý ${pIdx + 1}</span>
+                  ${part.prompt}
+                </p>
+                ${revealed ? (partCorrect ? '<span class="shrink-0 text-xs font-bold text-emerald-600">✓ Đúng</span>' : '<span class="shrink-0 text-xs font-bold text-rose-600">✕ Sai</span>') : ''}
+              </div>
+              <div class="grid grid-cols-1 gap-2 ${colClass}">
+                ${part.options.map(opt => {
+                  const isSel = selectedKey === opt.key;
+                  const isCorr = opt.key === part.correct;
+                  let btnCls = 'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs sm:text-sm font-medium transition ';
+                  if (revealed) {
+                    if (isCorr) btnCls += 'border-emerald-400 bg-emerald-100 text-emerald-900 font-bold';
+                    else if (isSel && !isCorr) btnCls += 'border-rose-400 bg-rose-100 text-rose-900';
+                    else btnCls += 'border-slate-200 bg-white/60 text-slate-400';
+                  } else {
+                    if (isSel) btnCls += 'border-pink-500 bg-pink-500 text-white shadow-sm font-semibold';
+                    else btnCls += 'border-pink-200 bg-white text-slate-700 hover:border-pink-400 hover:bg-pink-50';
+                  }
+                  return `
+                    <button ${revealed ? 'disabled' : ''} onclick="selectGroupOption(${q.id}, ${pIdx}, '${opt.key}')" class="${btnCls}">
+                      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${isSel && !revealed ? 'bg-white/25 text-white' : 'bg-pink-100 text-pink-700'} text-[11px] font-bold">${opt.key}</span>
+                      <span>${opt.text}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${revealed ? `
+                <div class="mt-3 rounded-xl bg-white/85 border border-slate-100 px-3 py-2 text-xs leading-relaxed text-slate-600 animate-card">
+                  <strong class="${partCorrect ? 'text-emerald-700' : 'text-rose-700'}">Giải thích ý ${pIdx + 1}:</strong> ${part.explanation}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      // Explanation box for multi questions (group questions show per-part explanations above)
+      let explanationHtml = '';
+      if (revealed && q.type === 'multi') {
+        const correct = isQuestionCorrect(q);
+        explanationHtml = `
+          <div class="mt-5 rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-200 bg-rose-50/70'} p-4 animate-card">
+            <div class="flex items-center gap-2 text-sm font-bold ${correct ? 'text-emerald-700' : 'text-rose-700'}">
+              <span>${correct ? '🎉 Chính xác!' : '💡 Chưa chính xác — Giải thích cốt lõi:'}</span>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700">${q.explanation}</p>
+          </div>
+        `;
+      } else if (revealed && q.type === 'group') {
+        const correct = isQuestionCorrect(q);
+        explanationHtml = `
+          <div class="mt-4 rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/70 text-emerald-700' : 'border-rose-200 bg-rose-50/70 text-rose-700'} px-4 py-3 text-sm font-bold animate-card">
+            ${correct ? '🎉 Tuyệt vời! Bạn đã trả lời đúng tất cả các ý nhỏ.' : '💡 Có ý nhỏ chưa chính xác — xem giải thích chi tiết ở từng ý phía trên nhé.'}
+          </div>
+        `;
+      }
+
+      // Action Button
+      let actionHtml = '';
+      if (appState.studyMode === 'practice') {
+        if (!revealed) {
+          actionHtml = `
+            <button onclick="checkPracticeAnswer(${q.id})" ${answered ? '' : 'disabled'}
+              class="w-full sm:w-auto rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-md transition ${answered ? 'bg-pink-500 shadow-pink-200 hover:bg-pink-600' : 'bg-pink-200 cursor-not-allowed'}">
+              ✨ Kiểm tra đáp án
+            </button>
+          `;
+        } else {
+          const allChecked = appState.questionOrder.every(id => appState.checked[id]);
+          if (allChecked) {
+            actionHtml = `
+              <button onclick="finishCycle()" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:opacity-95 transition">
+                🏆 Xem Tổng kết
+              </button>
+            `;
+          } else if (appState.currentIndex < total - 1) {
+            actionHtml = `
+              <button onclick="nextQuestion()" class="w-full sm:w-auto rounded-2xl bg-pink-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">
+                Câu tiếp theo →
+              </button>
+            `;
+          }
+        }
+      } else {
+        if (!appState.examSubmitted) {
+          const answeredCount = appState.questionOrder.filter(id => isQuestionAnswered(getQuestionById(id))).length;
+          actionHtml = `
+            <button onclick="confirmSubmitExam(${answeredCount}, ${total})" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:opacity-95 transition">
+              📩 Nộp bài (${answeredCount}/${total})
+            </button>
+          `;
+        } else {
+          actionHtml = `
+            <button onclick="appState.showSummary = true; saveState(); renderQuizView();" class="w-full sm:w-auto rounded-2xl bg-pink-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-pink-200 hover:bg-pink-600 transition">
+              📊 Quay lại Tổng kết
+            </button>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div id="swipeCard" class="rounded-3xl border border-pink-200/90 bg-white p-5 sm:p-7 shadow-sm animate-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-xl bg-pink-500 px-3 py-1 text-xs font-extrabold text-white">
+                Câu ${appState.currentIndex + 1} / ${total}
+              </span>
+              <span class="rounded-xl bg-pink-50 border border-pink-200 px-2.5 py-1 text-xs font-bold text-pink-700">
+                ${typeLabel}
+              </span>
+              <span class="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
+                Gốc #${q.id} • ${q.lo}
+              </span>
+            </div>
+
+            <button onclick="toggleFlag(${q.id})"
+              class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${flagged ? 'border-amber-400 bg-amber-50 text-amber-700 shadow-sm' : 'border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-600'}">
+              <span>${flagged ? '🚩' : '🏳️'}</span>
+              <span>${flagged ? 'Đã đánh dấu: Phân vân' : 'Phân vân / Chọn lụi'}</span>
+            </button>
+          </div>
+
+          <h2 class="mt-5 text-base sm:text-lg font-bold leading-relaxed text-slate-800">
+            ${q.question}
+          </h2>
+
+          ${bodyHtml}
+          ${explanationHtml}
+
+          <div class="mt-6 flex flex-col gap-3 border-t border-pink-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2">
+              <button onclick="prevQuestion()" ${appState.currentIndex === 0 ? 'disabled' : ''}
+                class="flex-1 sm:flex-none rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition ${appState.currentIndex === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-pink-50'}">
+                ← Trước
+              </button>
+              <button onclick="nextQuestion()" ${appState.currentIndex === total - 1 ? 'disabled' : ''}
+                class="flex-1 sm:flex-none rounded-2xl border border-pink-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition ${appState.currentIndex === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-pink-50'}">
+                Sau →
+              </button>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        </div>
+      `;
+
+      attachSwipeListeners(document.getElementById('swipeCard'));
+    }
+
+    function selectMultiOption(qId, key) {
+      if (isRevealed(qId)) return;
+      const q = getQuestionById(qId);
+      let arr = Array.isArray(appState.answers[qId]) ? [...appState.answers[qId]] : [];
+      if (arr.includes(key)) {
+        arr = arr.filter(k => k !== key);
+      } else {
+        if (arr.length >= q.selectCount) {
+          showToast(`Câu này chỉ chọn tối đa ${q.selectCount} đáp án!`);
+          return;
+        }
+        arr.push(key);
+      }
+      appState.answers[qId] = arr;
+      saveState();
+      renderQuizView();
+    }
+
+    function selectGroupOption(qId, partIdx, key) {
+      if (isRevealed(qId)) return;
+      if (!appState.answers[qId] || typeof appState.answers[qId] !== 'object') {
+        appState.answers[qId] = {};
+      }
+      appState.answers[qId][partIdx] = key;
+      saveState();
+      renderQuizView();
+    }
+
+    function toggleFlag(qId) {
+      if (appState.flagged[qId]) {
+        delete appState.flagged[qId];
+      } else {
+        appState.flagged[qId] = true;
+        showToast('🚩 Đã đánh dấu câu phân vân / chọn lụi');
+      }
+      saveState();
+      renderQuizView();
+    }
+
+    function checkPracticeAnswer(qId) {
+      const q = getQuestionById(qId);
+      if (!isQuestionAnswered(q)) return;
+      appState.checked[qId] = true;
+      saveState();
+      renderQuizView();
+    }
+
+    function prevQuestion() {
+      if (appState.currentIndex > 0) {
+        appState.currentIndex--;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentIndex < appState.questionOrder.length - 1) {
+        appState.currentIndex++;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function confirmSubmitExam(answeredCount, total) {
+      const msg = answeredCount < total
+        ? `Bạn mới trả lời ${answeredCount}/${total} câu. Các câu chưa làm sẽ bị tính là sai. Bạn vẫn muốn nộp bài?`
+        : `Bạn đã hoàn thành ${total}/${total} câu. Nộp bài ngay để xem điểm và giải thích chi tiết?`;
+      openModal('Nộp bài kiểm tra?', msg, () => {
+        appState.examSubmitted = true;
+        finishCycle();
+      });
+    }
+
+    function finishCycle() {
+      const total = appState.questionOrder.length;
+      let correctCount = 0;
+      appState.questionOrder.forEach(id => {
+        if (isQuestionCorrect(getQuestionById(id))) correctCount++;
+      });
+      const wrongCount = total - correctCount;
+      const errorRate = total > 0 ? Math.round((wrongCount / total) * 100) : 0;
+      const flaggedCount = appState.questionOrder.filter(id => appState.flagged[id]).length;
+
+      if (appState.sessionType === 'full') {
+        appState.cycleHistory.unshift({
+          cycle: appState.cycleNumber,
+          date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+          mode: appState.studyMode === 'practice' ? 'Ôn tập' : 'Kiểm tra',
+          total,
+          correct: correctCount,
+          wrong: wrongCount,
+          errorRate,
+          flaggedCount
+        });
+      }
+
+      appState.showSummary = true;
+      saveState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. END-OF-CYCLE SUMMARY & SMOOTH WRONG-RETRY -> NEXT CYCLE LOOP
+    // =========================================================================
+    function renderSummary() {
+      const container = document.getElementById('summaryContainer');
+      const total = appState.questionOrder.length;
+      const wrongIds = appState.questionOrder.filter(id => !isQuestionCorrect(getQuestionById(id)));
+      const flaggedIds = appState.questionOrder.filter(id => appState.flagged[id]);
+      const correctCount = total - wrongIds.length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const errorRate = 100 - accuracy;
+      const nextCycleNum = appState.cycleNumber + 1;
+
+      const isWrongRetryDone = appState.sessionType === 'wrong';
+
+      const congratsBanner = isWrongRetryDone
+        ? `<div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-center text-sm font-bold text-emerald-800">
+             🎉 Chúc mừng bạn đã hoàn thành lượt ôn lại lỗi sai của Chu kỳ #${appState.cycleNumber}! Hãy bắt đầu Chu kỳ #${nextCycleNum} để củng cố toàn bộ 18 câu nhé!
+           </div>`
+        : '';
+
+      container.innerHTML = `
+        <div class="rounded-3xl border border-pink-200 bg-white p-6 sm:p-8 shadow-sm animate-card">
+          ${congratsBanner}
+          <div class="text-center">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-pink-100 text-3xl">
+              ${accuracy >= 80 ? '🌸' : accuracy >= 50 ? '💪' : '📚'}
+            </div>
+            <h2 class="mt-3 font-display text-2xl font-bold text-slate-800">
+              Hoàn thành ${appState.sessionType === 'full' ? `Chu kỳ #${appState.cycleNumber}` : (appState.sessionType === 'wrong' ? 'Ôn lại lỗi sai' : 'Ôn câu đánh dấu')}!
+            </h2>
+            <p class="mt-1 text-sm text-slate-500">Chapter 4: Process of assurance — Evidence & Reporting</p>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-emerald-600">Tỷ lệ đúng</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-emerald-700">${accuracy}%</div>
+              <div class="text-xs text-emerald-600/80">${correctCount}/${total} câu</div>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-rose-600">Tỷ lệ sai</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-rose-700">${errorRate}%</div>
+              <div class="text-xs text-rose-600/80">${wrongIds.length} câu sai</div>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-amber-600">Phân vân / Lụi</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-amber-700">${flaggedIds.length}</div>
+              <div class="text-xs text-amber-600/80">câu đánh dấu</div>
+            </div>
+            <div class="rounded-2xl border border-pink-200 bg-pink-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-pink-600">Chế độ</div>
+              <div class="mt-1 font-display text-xl font-extrabold text-pink-700">${appState.studyMode === 'practice' ? 'Ôn tập' : 'Kiểm tra'}</div>
+              <div class="text-xs text-pink-600/80">18 câu C4</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <button onclick="retryWrong()" ${wrongIds.length === 0 ? 'disabled' : ''}
+              class="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm font-bold text-rose-700 transition ${wrongIds.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-rose-100'}">
+              🔁 Ôn lại ${wrongIds.length} câu sai
+            </button>
+            <button onclick="retryFlagged()" ${flaggedIds.length === 0 ? 'disabled' : ''}
+              class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-bold text-amber-700 transition ${flaggedIds.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-100'}">
+              🚩 Ôn lại ${flaggedIds.length} câu đánh dấu
+            </button>
+            <button onclick="startNewCycle('full')"
+              class="rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-pink-200 hover:opacity-95 transition">
+              🔀 Bắt đầu Chu kỳ #${nextCycleNum}
+            </button>
+          </div>
+        </div>
+
+        <!-- Detailed Review List -->
+        <div class="rounded-3xl border border-pink-200/90 bg-white p-5 sm:p-6 shadow-sm">
+          <h3 class="font-display text-lg font-bold text-slate-800 mb-4">📋 Xem lại chi tiết đáp án & giải thích</h3>
+          <div class="space-y-3">
+            ${appState.questionOrder.map((id, idx) => {
+              const q = getQuestionById(id);
+              const correct = isQuestionCorrect(q);
+              const flagged = !!appState.flagged[id];
+              const expText = q.type === 'multi'
+                ? q.explanation
+                : q.parts.map((p, i) => `<strong>Ý ${i + 1}:</strong> ${p.explanation}`).join(' • ');
+              return `
+                <div class="rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/40'} p-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-lg ${correct ? 'bg-emerald-500' : 'bg-rose-500'} px-2 py-0.5 text-xs font-bold text-white">
+                        Câu ${idx + 1} (${correct ? 'Đúng' : 'Sai'})
+                      </span>
+                      ${flagged ? '<span class="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">🚩 Phân vân</span>' : ''}
+                    </div>
+                    <button onclick="jumpToQuestion(${idx})" class="text-xs font-bold text-pink-600 hover:underline">Xem thẻ câu hỏi →</button>
+                  </div>
+                  <p class="mt-2 text-sm font-semibold text-slate-800">${q.question}</p>
+                  <p class="mt-2 text-xs leading-relaxed text-slate-600 bg-white/85 rounded-xl p-2.5 border border-slate-100">
+                    ${expText}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function retryWrong() {
+      const wrongIds = appState.questionOrder.filter(id => !isQuestionCorrect(getQuestionById(id)));
+      if (wrongIds.length > 0) startNewCycle('wrong', wrongIds);
+    }
+
+    function retryFlagged() {
+      const flaggedIds = appState.questionOrder.filter(id => appState.flagged[id]);
+      if (flaggedIds.length > 0) startNewCycle('flagged', flaggedIds);
+    }
+
+    // =========================================================================
+    // 8. DAILY FLASHCARDS LOGIC (16 CARDS)
+    // =========================================================================
+    function getFilteredFlashcards() {
+      const ordered = appState.fcOrder.map(id => FLASHCARDS_DATA.find(c => c.id === id));
+      if (appState.fcFilter === 'review') {
+        return ordered.filter(c => appState.flashcardStatus[c.id] !== 'mastered');
+      }
+      return ordered;
+    }
+
+    function setFlashcardFilter(filter) {
+      appState.fcFilter = filter;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function shuffleFlashcards() {
+      appState.fcOrder = shuffleArray(appState.fcOrder);
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+      showToast('🔀 Đã xáo trộn 16 Flashcards!');
+    }
+
+    function flipCurrentCard() {
+      appState.fcFlipped = !appState.fcFlipped;
+      const inner = document.getElementById('fcInner');
+      if (inner) inner.classList.toggle('is-flipped', appState.fcFlipped);
+    }
+
+    function prevFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex - 1 + list.length) % list.length;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function nextFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function markFlashcard(status) {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      const card = list[appState.fcIndex];
+      appState.flashcardStatus[card.id] = status;
+      appState.fcFlipped = false;
+      if (appState.fcFilter === 'review' && status === 'mastered') {
+        if (appState.fcIndex >= list.length - 1) appState.fcIndex = 0;
+      } else {
+        appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      }
+      saveState();
+      renderFlashcards();
+      showToast(status === 'mastered' ? '✅ Đã đánh dấu: Đã thuộc!' : '📌 Đã lưu vào Cần ôn lại');
+    }
+
+    function renderFlashcards() {
+      const masteredCount = FLASHCARDS_DATA.filter(c => appState.flashcardStatus[c.id] === 'mastered').length;
+      const reviewCount = FLASHCARDS_DATA.length - masteredCount;
+
+      const allBtn = document.getElementById('fc-filter-all');
+      const revBtn = document.getElementById('fc-filter-review');
+      allBtn.textContent = `Tất cả (${FLASHCARDS_DATA.length})`;
+      revBtn.textContent = `Cần ôn lại (${reviewCount})`;
+
+      if (appState.fcFilter === 'all') {
+        allBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        revBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      } else {
+        revBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-pink-500 text-white shadow-sm';
+        allBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-slate-600 hover:text-pink-600';
+      }
+
+      document.getElementById('fcProgressText').textContent = `Đã thuộc: ${masteredCount} / ${FLASHCARDS_DATA.length} thẻ`;
+      document.getElementById('fcProgressBar').style.width = `${Math.round((masteredCount / FLASHCARDS_DATA.length) * 100)}%`;
+
+      const list = getFilteredFlashcards();
+      const stage = document.getElementById('flashcardStage');
+      const controls = document.getElementById('flashcardControls');
+
+      if (list.length === 0) {
+        document.getElementById('fcIndexText').textContent = 'Hoàn thành!';
+        controls.classList.add('hidden');
+        stage.innerHTML = `
+          <div class="rounded-3xl border border-emerald-200 bg-white p-10 text-center shadow-sm">
+            <div class="text-4xl">🎉</div>
+            <h3 class="mt-3 font-display text-xl font-bold text-slate-800">Xuất sắc! Bạn đã thuộc hết toàn bộ 16 thẻ Chapter 4!</h3>
+            <p class="mt-1 text-sm text-slate-500">Chuyển sang tab "Tất cả" để ôn lại bất cứ lúc nào nhé.</p>
+            <button onclick="setFlashcardFilter('all')" class="mt-5 rounded-2xl bg-pink-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-pink-600 transition">
+              Xem tất cả thẻ
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      controls.classList.remove('hidden');
+      if (appState.fcIndex >= list.length) appState.fcIndex = 0;
+      const card = list[appState.fcIndex];
+      const status = appState.flashcardStatus[card.id];
+      document.getElementById('fcIndexText').textContent = `Thẻ ${appState.fcIndex + 1} / ${list.length}`;
+
+      stage.innerHTML = `
+        <div onclick="flipCurrentCard()" class="cursor-pointer select-none">
+          <div id="fcInner" class="flip-card-inner ${appState.fcFlipped ? 'is-flipped' : ''}">
+            <div class="flip-card-face rounded-3xl border-2 border-pink-200 bg-white p-6 sm:p-8 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-pink-100 px-3 py-1 text-xs font-bold text-pink-700">${card.tag}</span>
+                <span class="text-xs font-bold ${status === 'mastered' ? 'text-emerald-600' : 'text-amber-500'}">
+                  ${status === 'mastered' ? '✅ Đã thuộc' : '📌 Cần ôn lại'}
+                </span>
+              </div>
+              <div class="my-auto py-6 text-center">
+                <p class="font-display text-lg sm:text-2xl font-bold leading-snug text-slate-800">${card.front}</p>
+              </div>
+              <div class="text-center text-xs font-semibold text-pink-400">👆 Chạm vào thẻ để xem đáp án</div>
+            </div>
+
+            <div class="flip-card-face flip-card-back rounded-3xl border-2 border-pink-300 bg-gradient-to-br from-pink-50 to-white p-6 sm:p-8 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-pink-500 px-3 py-1 text-xs font-bold text-white">💡 Kiến thức cốt lõi</span>
+                <span class="text-xs font-bold text-pink-600">${card.tag}</span>
+              </div>
+              <div class="my-auto py-4">
+                <p class="whitespace-pre-line text-sm sm:text-base font-medium leading-relaxed text-slate-700">${card.back}</p>
+              </div>
+              <div class="text-center text-xs font-semibold text-pink-400">👆 Chạm để lật lại mặt trước</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. CYCLE STATS TAB
+    // =========================================================================
+    function renderStats() {
+      const container = document.getElementById('statsContent');
+      const history = appState.cycleHistory || [];
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-3xl border border-pink-200/90 bg-white p-10 text-center shadow-sm">
+            <div class="text-4xl">📊</div>
+            <h3 class="mt-3 font-display text-xl font-bold text-slate-800">Chưa có lịch sử chu kỳ nào</h3>
+            <p class="mt-1 text-sm text-slate-500">Hoàn thành chu kỳ 18 câu đầu tiên ở tab Trắc nghiệm để theo dõi tỷ lệ sai qua từng lần ôn nhé!</p>
+            <button onclick="switchTab('quiz')" class="mt-5 rounded-2xl bg-pink-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-pink-600 transition">
+              Bắt đầu ôn tập ngay
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const avgError = Math.round(history.reduce((acc, h) => acc + h.errorRate, 0) / history.length);
+      const bestAcc = Math.max(...history.map(h => 100 - h.errorRate));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-3xl border border-pink-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-400 uppercase">Chu kỳ đã hoàn thành</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-pink-600">${history.length}</div>
+          </div>
+          <div class="rounded-3xl border border-emerald-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tỷ lệ đúng cao nhất</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-emerald-600">${bestAcc}%</div>
+          </div>
+          <div class="rounded-3xl border border-rose-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tỷ lệ sai trung bình</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-rose-500">${avgError}%</div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-pink-200/90 bg-white p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-lg font-bold text-slate-800">📈 Lịch sử Tỷ lệ sai qua các Chu kỳ</h3>
+            <button onclick="confirmClearHistory()" class="text-xs font-bold text-rose-500 hover:underline">Xóa lịch sử</button>
+          </div>
+          <div class="space-y-2.5">
+            ${history.map(h => `
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-pink-100 bg-pink-50/40 p-4">
+                <div>
+                  <div class="font-bold text-slate-800">Chu kỳ #${h.cycle} <span class="ml-1 rounded-md bg-pink-100 px-2 py-0.5 text-[11px] text-pink-700">${h.mode}</span></div>
+                  <div class="text-xs text-slate-500 mt-0.5">${h.date} • Đánh dấu phân vân: ${h.flaggedCount} câu</div>
+                </div>
+                <div class="flex items-center gap-4 text-right">
+                  <div>
+                    <div class="text-xs text-slate-400">Đúng</div>
+                    <div class="font-bold text-emerald-600">${h.correct}/${h.total}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-slate-400">Tỷ lệ sai</div>
+                    <div class="font-bold text-rose-600">${h.errorRate}%</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmClearHistory() {
+      openModal('Xóa lịch sử thống kê?', 'Toàn bộ lịch sử các chu kỳ trước đây của Chapter 4 sẽ bị xóa.', () => {
+        appState.cycleHistory = [];
+        saveState();
+        renderStats();
+      });
+    }
+
+    // =========================================================================
+    // 10. TOUCH SWIPE & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function attachSwipeListeners(el) {
+      if (!el) return;
+      let startX = 0, startY = 0;
+      el.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].screenX;
+        startY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - startX;
+        const dy = e.changedTouches[0].screenY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) nextQuestion();
+          else prevQuestion();
+        }
+      }, { passive: true });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (appState.activeTab === 'quiz' && !appState.showSummary) {
+        if (e.key === 'ArrowLeft') prevQuestion();
+        if (e.key === 'ArrowRight') nextQuestion();
+      } else if (appState.activeTab === 'flashcards') {
+        if (e.key === 'ArrowLeft') prevFlashcard();
+        if (e.key === 'ArrowRight') nextFlashcard();
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCurrentCard();
+        }
+      }
+    });
+
+    // Boot App
+    loadState();
+    switchTab(appState.activeTab || 'quiz');
+  </script>
+</body>
+</html>
